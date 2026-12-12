@@ -22,6 +22,18 @@ difficulty selections until you close the app.
 identity before acting and cancels timers on replacement or unmount. The engine
 owns the rules. Safe-area handling uses `react-native-safe-area-context`.
 
+## Visual design
+
+The midnight-blue sea, ship silhouette, kraken crest, planked deck and iron-bound
+chests are original inline vectors in `src/components/Maritime.tsx`, drawn with
+Expo-compatible `react-native-svg`. No network images or custom fonts are needed.
+Shared colors and system typography live in `src/components/styles.ts`.
+
+Gold marks primary actions. Seafoam outlines and text labels identify available
+ends and the saved choice in Hard mode. During the computer turn, the fixed
+buttons stay visible but dim. The results screen repeats the crest with gold
+for a win, copper for a loss and seafoam for a draw.
+
 ## Why This Chest?
 
 In Hard mode, **Why This Chest?** becomes available after the first computer

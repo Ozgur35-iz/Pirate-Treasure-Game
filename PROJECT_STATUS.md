@@ -1,9 +1,9 @@
 # Pirate Treasure project status
 
-**Current milestone — Phase 7 complete.** Hard games now show the latest saved
-decision during play and after completion. Phase 8 is next.
+**Current milestone — Phase 8 complete.** Home, gameplay, results and Hard
+explanations share the maritime theme. Phase 9 integration testing is next.
 
-Phase 7 was reviewed on 2026-12-12 against the working tree based on `a000fbc`.
+Phase 8 was validated on 2026-12-12 in the working tree based on `39a164f`.
 See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rules.
 
 ## Completed phases
@@ -16,7 +16,8 @@ See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rule
 | 4. Independent verification | Test-only minimax oracle, guaranteed-gold reference and fingerprint checks | `672aba9` |
 | 5. Game engine and state management | Isolated sessions, turns, scores, results, history, explanations and resets | `b524db4` |
 | 6. Core Mobile UI | Home, all levels and modes, scrolling chests, fixed actions, automatic Computer moves and results | `a000fbc` |
-| 7. DP Decision Explanation UI | Hard-only saved decision screen with pause and resume | `src/screens/ExplanationScreen.tsx`, `tests/explanation-ui.test.tsx` |
+| 7. DP Decision Explanation UI | Hard-only saved decision screen with pause and resume | `39a164f` |
+| 8. Pirate Theme and Visual Design | Storm backdrop, original crest, plunder chests and themed screens | `src/components/Maritime.tsx`, `src/components/styles.ts` |
 
 ## Latest automated validation
 
@@ -24,10 +25,13 @@ See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rule
 | --- | --- |
 | `npm.cmd run typecheck` | Passed, zero TypeScript errors |
 | `npm.cmd run lint` | Passed, zero ESLint errors or warnings |
-| `npm.cmd test` | 10 suites passed. 281 tests passed, 0 failed, 0 skipped |
+| `npm.cmd test` | 11 suites passed. 289 tests passed, 0 failed, 0 skipped |
+| Metro development bundles | Android and iOS returned HTTP 200 and included the themed components |
 
 The following counts describe cases inside the Jest tests.
 
+- `tests/theme.test.ts` checks seven opaque text and background pairs for at
+  least 4.5:1 contrast and minimum button and chest dimensions of 48 by 48.
 - `tests/explanation-ui.test.tsx` checks the professor's opening, signed
   differences, ties, a singleton, 100 saved chests, navigation, reset and timers.
 - `tests/App.test.tsx` and `tests/game-ui.test.tsx` cover selection, level 200,
@@ -57,6 +61,10 @@ the pending timer. Close or Android Back resumes a pending Computer turn with
 a fresh 500 ms delay. The screen reads the immutable pre-move explanation
 without recomputing DP. Rendering r saved chests takes O(r) time and UI space.
 Domain APIs are unchanged.
+
+The presentation layer uses `react-native-svg` 15.16.0 for original local
+vector drawings and system fonts for text. Gameplay and explanations share
+the memoized chest drawing. Rendering a row of r chests remains O(r).
 
 | Module | Public entry points |
 | --- | --- |
@@ -90,7 +98,9 @@ Domain APIs are unchanged.
 - Physical Android testing remains pending. Phase 7 has automated coverage only.
   The Android Back listener was tested with a mock. Verify actual scrolling,
   candidate layout and back behavior on devices.
-- Sessions are in memory. The UI uses neutral styling.
+- Sessions are in memory. Phase 8 styling has automated checks only. Verify the
+  crest, gradient, system fonts, safe areas, disabled states and 100-chest
+  scrolling performance on physical devices.
 
 ## Upcoming work and remaining roadmap
 
@@ -98,8 +108,8 @@ Domain APIs are unchanged.
 | --- | --- |
 | 6. Core Mobile UI | Complete, automated checks passed |
 | 7. DP Decision Explanation UI | Complete, automated checks passed |
-| 8. Pirate Theme and Visual Design | Next |
-| 9. Integration and Edge Case Testing | Pending |
+| 8. Pirate Theme and Visual Design | Complete, automated checks and both Metro bundles passed |
+| 9. Integration and Edge Case Testing | Next |
 | 10. Physical Mobile Device Testing | Pending on Android and iOS |
 | 11. Final Source Code Review and Bug Fixes | Pending |
 | 12. README and ZIP Submission Package | Pending |

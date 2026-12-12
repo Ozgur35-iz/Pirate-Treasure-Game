@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { StatusBar } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context';
 
 import type { Difficulty } from './src/algorithms';
+import { Storm } from './src/components/Maritime';
 import { styles } from './src/components/styles';
 import { createGame, type GameSession } from './src/game';
 import { GameScreen } from './src/screens/GameScreen';
@@ -15,6 +17,8 @@ export default function App() {
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <SafeAreaView style={styles.page}>
+        <StatusBar barStyle="light-content" />
+        <Storm />
         {session ? (
           <GameScreen session={session} onMenu={() => setSession(null)} />
         ) : (

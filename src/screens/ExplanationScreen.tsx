@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BackHandler, ScrollView, Text, View } from 'react-native';
 
 import { Button } from '../components/Button';
+import { Coffer } from '../components/Maritime';
 import { styles as s } from '../components/styles';
 import type { Explanation } from '../game';
 
@@ -37,17 +38,20 @@ export function ExplanationScreen({ decision, onClose }: { decision: Explanation
   return (
     <View style={s.frame}>
       <ScrollView contentContainerStyle={s.content}>
-        <Text accessibilityRole="header" style={s.title}>Why This Chest?</Text>
-        <Text style={s.body}>Dynamic Programming · Computer move {moveNumber}</Text>
+        <View style={s.panel}>
+          <Text accessibilityRole="header" style={s.title}>Why This Chest?</Text>
+          <Text style={s.caption}>Dynamic Programming · Computer move {moveNumber}</Text>
+        </View>
         <Text style={s.heading}>Before the move</Text>
         <ScrollView horizontal testID="pre-move-chests" style={s.rail} contentContainerStyle={s.row}>
           {remaining.map((value, i) => {
             const chosen = i === chosenIndex;
             return (
               <View key={i} accessible accessibilityLabel={`Chest ${decision.left + i + 1}, ${value} gold${chosen ? ', chosen' : ''}`}
-                style={[s.button, s.chest, chosen && s.primary]}>
-                <Text style={[s.number, chosen && s.light]}>{value}</Text>
-                <Text style={[s.body, chosen && s.light]}>{chosen ? 'Chosen' : 'Gold'}</Text>
+                style={[s.button, s.chest, chosen && s.selected]}>
+                <Coffer active={chosen} />
+                <Text style={[s.number, chosen && s.gold]}>{value}</Text>
+                <Text style={[s.caption, chosen ? s.activeText : s.mutedText]}>{chosen ? 'Chosen' : 'Gold'}</Text>
               </View>
             );
           })}
@@ -58,11 +62,11 @@ export function ExplanationScreen({ decision, onClose }: { decision: Explanation
             const left = candidate === 'Left';
             const chosen = candidate === side;
             return (
-              <View key={candidate} style={[s.panel, s.grow, chosen && s.primary]}>
-                <Text style={[s.label, chosen && s.light]}>
+              <View key={candidate} style={[s.panel, s.grow, chosen && s.selected]}>
+                <Text style={[s.label, chosen && s.activeText]}>
                   {candidate} · {left ? decision.leftValue : decision.rightValue} gold
                 </Text>
-                <Text style={[s.number, s.center, chosen && s.light]}>
+                <Text style={[s.number, s.center, chosen && s.gold]}>
                   {signed(left ? decision.leftDifference : decision.rightDifference)}
                 </Text>
               </View>
@@ -70,7 +74,7 @@ export function ExplanationScreen({ decision, onClose }: { decision: Explanation
           })}
         </View>
         <View style={s.panel}>
-          <Text style={s.heading}>Chosen: {side} · {selectedValue} gold</Text>
+          <Text style={[s.heading, s.gold]}>Chosen: {side} · {selectedValue} gold</Text>
           <Text style={s.body}>{reason(decision)}</Text>
         </View>
         <Text style={s.body}>
@@ -84,7 +88,7 @@ export function ExplanationScreen({ decision, onClose }: { decision: Explanation
         </Text>
       </ScrollView>
       <View style={s.footer}>
-        <Button primary title="Close" onPress={onClose} />
+        <Button primary ornament title="Close" onPress={onClose} />
       </View>
     </View>
   );
