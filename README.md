@@ -1,7 +1,18 @@
 # Pirate Treasure
 
 A mobile game project for the Algorithm Analysis and Design course.
-Phase 1 includes a title screen and development tools. Gameplay is outside this phase.
+Phase 2 adds deterministic level generation. The app still displays the title screen.
+
+## Level generation
+
+Import `getLevel(number)` or `getAllLevels()` from `src/level-generation`.
+Levels run from 1 through 200. Invalid numbers throw a `RangeError`.
+Each level has `n = min(100, 4 + 2 * floor((level - 1) / 2))` chests.
+The level number seeds a fresh SplitMix32 generator. Its first draw selects
+Player or Computer. A partial Fisher-Yates shuffle then selects and orders
+`n` distinct integers from 1 through `2n`, using rejection sampling to avoid
+modulo bias. The same level always starts identically across opponent modes
+and app restarts without storage. Level objects and arrays are frozen.
 
 ## Setup
 
@@ -24,7 +35,7 @@ requires macOS and Xcode. Use `npm run ios` there.
 
 - `npm run typecheck` checks TypeScript in strict mode.
 - `npm run lint` runs ESLint.
-- `npm test` renders the app in Jest and checks the title.
+- `npm test` checks all 200 levels and the title screen in Jest.
 - `npx expo install --check` checks package versions against Expo SDK 58.
 
 ## Layout
@@ -34,6 +45,6 @@ requires macOS and Xcode. Use `npm run ios` there.
 - `src/components/` is reserved for reusable UI.
 - `src/game/` is reserved for game rules and state.
 - `src/algorithms/` is reserved for algorithms.
-- `src/level-generation/` is reserved for level generation.
-- `src/types/` is reserved for shared TypeScript types.
+- `src/level-generation/` generates individual levels and the full set.
+- `src/types/` contains shared TypeScript types.
 - `tests/` contains automated tests.
