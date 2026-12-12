@@ -4,12 +4,16 @@ import { Button } from '../components/Button';
 import { ChestRow } from '../components/ChestRow';
 import { styles as s } from '../components/styles';
 import type { GameSession } from '../game';
+import { ExplanationScreen } from './ExplanationScreen';
 import { useGameSession } from './useGameSession';
 
 const results = { Player: 'You Win!', Computer: 'Computer Wins!', Draw: 'Draw!' };
 
 export function GameScreen({ session, onMenu }: { session: GameSession; onMenu: () => void }) {
-  const { state, take, restart } = useGameSession(session);
+  const { state, take, restart, explanation, openExplanation, closeExplanation } = useGameSession(session);
+  if (explanation) {
+    return <ExplanationScreen decision={explanation} onClose={closeExplanation} />;
+  }
   const playing = state.status === 'Active';
   return (
     <View style={s.frame}>
@@ -34,6 +38,9 @@ export function GameScreen({ session, onMenu }: { session: GameSession; onMenu: 
             <ChestRow state={state} take={take} />
             <Text style={s.body}>Take a chest from either end. The most gold wins.</Text>
           </>
+        )}
+        {state.difficulty === 'Hard' && (
+          <Button title="Why This Chest?" disabled={!state.explanation} onPress={openExplanation} />
         )}
         <View style={s.row}>
           <View style={s.grow}>

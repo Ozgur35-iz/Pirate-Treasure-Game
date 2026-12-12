@@ -1,9 +1,9 @@
 # Pirate Treasure project status
 
-**Current milestone — Phase 6 complete.** Home, gameplay and results are connected
-to the engine. Phase 7 is next. The explanation interface is still pending.
+**Current milestone — Phase 7 complete.** Hard games now show the latest saved
+decision during play and after completion. Phase 8 is next.
 
-Phase 6 was reviewed on 2026-12-12 against the working tree based on `aea6abc`.
+Phase 7 was reviewed on 2026-12-12 against the working tree based on `a000fbc`.
 See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rules.
 
 ## Completed phases
@@ -15,7 +15,8 @@ See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rule
 | 3. Opponent algorithms | Random, Greedy and bottom-up interval DP with decision details | `df90090` |
 | 4. Independent verification | Test-only minimax oracle, guaranteed-gold reference and fingerprint checks | `672aba9` |
 | 5. Game engine and state management | Isolated sessions, turns, scores, results, history, explanations and resets | `b524db4` |
-| 6. Core Mobile UI | Home, all levels and modes, scrolling chests, fixed actions, automatic Computer moves and results | `App.tsx`, `src/screens/`, UI tests |
+| 6. Core Mobile UI | Home, all levels and modes, scrolling chests, fixed actions, automatic Computer moves and results | `a000fbc` |
+| 7. DP Decision Explanation UI | Hard-only saved decision screen with pause and resume | `src/screens/ExplanationScreen.tsx`, `tests/explanation-ui.test.tsx` |
 
 ## Latest automated validation
 
@@ -23,10 +24,12 @@ See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rule
 | --- | --- |
 | `npm.cmd run typecheck` | Passed, zero TypeScript errors |
 | `npm.cmd run lint` | Passed, zero ESLint errors or warnings |
-| `npm.cmd test` | 9 suites passed. 271 tests passed, 0 failed, 0 skipped |
+| `npm.cmd test` | 10 suites passed. 281 tests passed, 0 failed, 0 skipped |
 
 The following counts describe cases inside the Jest tests.
 
+- `tests/explanation-ui.test.tsx` checks the professor's opening, signed
+  differences, ties, a singleton, 100 saved chests, navigation, reset and timers.
 - `tests/App.test.tsx` and `tests/game-ui.test.tsx` cover selection, level 200,
   turn controls, timer cleanup, rapid taps, Strict Mode, results and replay.
 
@@ -49,7 +52,11 @@ The domain modules are independent of React Native. Shared types live in
 and creates a session on Start. HomeScreen and GameScreen share controls in
 `src/components/`. GameScreen also renders results. The UI hook `useGameSession`
 guards moves by snapshot identity and clears its 500 ms timer when the snapshot
-or session changes or the screen unmounts. Domain APIs are unchanged.
+or session changes or the screen unmounts. Opening ExplanationScreen cancels
+the pending timer. Close or Android Back resumes a pending Computer turn with
+a fresh 500 ms delay. The screen reads the immutable pre-move explanation
+without recomputing DP. Rendering r saved chests takes O(r) time and UI space.
+Domain APIs are unchanged.
 
 | Module | Public entry points |
 | --- | --- |
@@ -76,22 +83,22 @@ or session changes or the screen unmounts. Domain APIs are unchanged.
 
 ## Device testing and limitations
 
-- Android and iOS are configured in `app.json`. The user reported a successful
-  physical iOS test of the Phase 1 title screen. No physical Android test is
-  recorded. The current engine has no on-device gameplay verification.
-- Metro served Android and iOS bundles successfully. Jest uses mocked safe-area
-  measurements and fake timers. Physical touch targets, insets, long-row
-  scrolling and timing still require device verification.
-- Sessions are in memory. The UI uses neutral styling. Hard explanations are
-  captured by the engine but are not yet displayed.
+- The user reported the Phase 1 iOS title check and all five Phase 6 manual
+  test groups on a physical iPhone, including the home screen, Level 1 Medium
+  gameplay, Level 200 Medium rendering with 100 chests, fixed endpoint controls
+  and the game result screen.
+- Physical Android testing remains pending. Phase 7 has automated coverage only.
+  The Android Back listener was tested with a mock. Verify actual scrolling,
+  candidate layout and back behavior on devices.
+- Sessions are in memory. The UI uses neutral styling.
 
 ## Upcoming work and remaining roadmap
 
 | Phase | Status |
 | --- | --- |
 | 6. Core Mobile UI | Complete, automated checks passed |
-| 7. DP Decision Explanation UI | Next, show the saved “Why This Chest?” decision |
-| 8. Pirate Theme and Visual Design | Pending |
+| 7. DP Decision Explanation UI | Complete, automated checks passed |
+| 8. Pirate Theme and Visual Design | Next |
 | 9. Integration and Edge Case Testing | Pending |
 | 10. Physical Mobile Device Testing | Pending on Android and iOS |
 | 11. Final Source Code Review and Bug Fixes | Pending |

@@ -1,15 +1,18 @@
-import { useLayoutEffect, useReducer } from 'react';
+import { useLayoutEffect, useReducer, useState } from 'react';
 
 import type { Side } from '../algorithms';
-import type { GameSession } from '../game';
+import type { Explanation, GameSession } from '../game';
 
 export function useGameSession(session: GameSession) {
   // The session owns the snapshot. Only request a render after an accepted operation.
   const [, refresh] = useReducer((revision: number) => revision + 1, 0);
   const state = session.getState();
+  const [viewed, setViewed] = useState<Explanation | null>(null);
+  // A new session or restart cannot inherit an open explanation.
+  const explanation = viewed === state.explanation ? viewed : null;
 
   useLayoutEffect(() => {
-    if (state.turn !== 'Computer') return;
+    if (explanation || state.turn !== 'Computer') return;
 
     // A restart creates a new snapshot even if the same participant opens.
     let active = true;
@@ -23,7 +26,7 @@ export function useGameSession(session: GameSession) {
       active = false;
       clearTimeout(timer);
     };
-  }, [session, state]);
+  }, [session, state, explanation]);
 
   function take(side: Side) {
     if (state.turn === 'Player' && session.getState() === state) {
@@ -37,5 +40,9 @@ export function useGameSession(session: GameSession) {
     refresh();
   }
 
-  return { state, take, restart };
+  function openExplanation() {
+    if (session.getState() === state) setViewed(state.explanation);
+  }
+
+  return { state, take, restart, explanation, openExplanation, closeExplanation: () => setViewed(null) };
 }

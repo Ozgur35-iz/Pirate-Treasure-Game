@@ -22,6 +22,27 @@ difficulty selections until you close the app.
 identity before acting and cancels timers on replacement or unmount. The engine
 owns the rules. Safe-area handling uses `react-native-safe-area-context`.
 
+## Why This Chest?
+
+In Hard mode, **Why This Chest?** becomes available after the first computer
+move and stays available on the results screen. The highlighted chest and
+candidate show the computer's choice. Swipe the chest row to inspect the full
+sequence as it was before that move. Both estimates use the saved decision
+and assume optimal play from then on. Positive numbers favor the computer,
+negative numbers favor you and zero means equal gold on those chests alone.
+Earlier scores are excluded. Equal estimates favor Left.
+
+Opening this screen pauses a pending Computer turn. **Close** or Android Back
+returns to the same game and gives a pending response a fresh 500 ms delay.
+The next computer move replaces the explanation. Restart and Play Again clear it.
+
+## Device testing record
+
+The user reported completing all five Phase 6 manual test groups on iPhone,
+including the home screen, Level 1 Medium gameplay, Level 200 Medium with
+100 chests, fixed endpoint controls and the result screen. Physical Android
+testing and physical verification of the Phase 7 explanation remain pending.
+
 ## Level generation
 
 Import `getLevel(number)` or `getAllLevels()` from `src/level-generation`.
