@@ -1,0 +1,8 @@
+{
+  "expo": {
+    "name": "Pirate Treasure",
+    "slug": "pirate-treasure",
+    "version": "1.0.0",
+    "platforms": ["android", "ios"]
+  }
+}
