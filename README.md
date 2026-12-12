@@ -1,7 +1,7 @@
 # Pirate Treasure
 
 A mobile game project for the Algorithm Analysis and Design course.
-The project includes deterministic levels and three opponent algorithms.
+The project includes deterministic levels, three opponent algorithms and a game engine.
 The app still displays the title screen.
 
 ## Level generation
@@ -58,6 +58,46 @@ In the professor's example above, the computer starts. Medium takes 4 on the
 left. Hard compares 4 - 6 = -2 with 3 - (-3) = +6 and takes 3 on the right,
 giving the computer an optimal final lead of 6.
 
+## Game sessions
+
+```ts
+import { createGame } from './src/game';
+
+const game = createGame(1, 'Hard');
+const initial = game.getState();
+const next = initial.turn === 'Player' ? game.playerMove('Left') : game.computerMove();
+```
+
+Each call to a move method takes one endpoint and returns a frozen snapshot.
+The caller schedules each turn. Wrong turns and moves after completion throw
+an Error. Invalid sides on a Player turn and invalid configurations throw a
+RangeError. Rejections preserve the current snapshot and consume no random draw.
+
+Snapshots expose the original `chests`, inclusive `left` and `right` indices,
+`remaining` (use its length for the count), `leftValue`, `rightValue`, both
+scores, `turn`, `status`, `result`, `history` and `explanation`. Each move credits
+the acting participant and records the original index and both updated scores.
+Turns alternate until the last chest. Then status becomes Completed, turn and
+endpoint values become null, and the higher score wins (Player, Computer or Draw).
+
+The session privately reuses one opponent. Each Hard computer move saves its
+move number, frozen pre-move sequence and decision. Candidate differences cover
+only that remaining interval and exclude earlier scores. Player moves and
+completion preserve the latest explanation. Other modes always expose null.
+
+`restart()` resets play on the original configuration. `changeDifficulty(mode)`
+keeps the level and starter. `changeLevel(number)` loads a generated level at the
+current difficulty. All three clear history, scores and explanations. For tests,
+`createCustomGame(level, mode)` copies a Level with 1–100 positive integer chests
+and a safe integer total. Both factories accept an optional third argument for
+Easy's random source.
+
+Preparing a new sequence takes expected O(n) time and O(n) space for Easy and
+Medium, or O(n²) time and space for Hard. Decisions take O(1). Each move copies
+h history entries and r remaining values, costing O(h + r + 1) time and space.
+Reading the current snapshot and restarting are O(1). A full game costs O(n²)
+time. Retaining all snapshots can consume O(n²) space.
+
 ## Setup
 
 Install Node.js LTS with npm and an Expo Go release supporting Expo SDK 58.
@@ -79,7 +119,7 @@ requires macOS and Xcode. Use `npm run ios` there.
 
 - `npm run typecheck` checks TypeScript in strict mode.
 - `npm run lint` runs ESLint.
-- `npm test` checks the opponents, all 200 levels and the title screen in Jest.
+- `npm test` checks the title, levels, opponents and full games across all modes.
 - `npx expo install --check` checks package versions against Expo SDK 58.
 
 ## Layout
@@ -87,7 +127,7 @@ requires macOS and Xcode. Use `npm run ios` there.
 - `index.ts` registers the root component in `App.tsx`.
 - `src/screens/` contains screens.
 - `src/components/` is reserved for reusable UI.
-- `src/game/` is reserved for game rules and state.
+- `src/game/` manages sessions and immutable state transitions.
 - `src/algorithms/` contains the opponent factory and three strategies.
 - `src/level-generation/` generates individual levels and the full set.
 - `src/types/` contains shared TypeScript types.
