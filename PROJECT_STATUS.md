@@ -1,10 +1,9 @@
 # Pirate Treasure project status
 
-**Current milestone — Phase 5 complete.** The game engine is tested in TypeScript.
-The mobile app still displays only the Pirate Treasure title. Gameplay is not
-yet connected to the UI. No subsequent implementation phase is underway.
+**Current milestone — Phase 6 complete.** Home, gameplay and results are connected
+to the engine. Phase 7 is next. The explanation interface is still pending.
 
-Implementation baseline reviewed on 2026-12-12 at Git revision `b524db4`.
+Phase 6 was reviewed on 2026-12-12 against the working tree based on `aea6abc`.
 See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rules.
 
 ## Completed phases
@@ -16,6 +15,7 @@ See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rule
 | 3. Opponent algorithms | Random, Greedy and bottom-up interval DP with decision details | `df90090` |
 | 4. Independent verification | Test-only minimax oracle, guaranteed-gold reference and fingerprint checks | `672aba9` |
 | 5. Game engine and state management | Isolated sessions, turns, scores, results, history, explanations and resets | `b524db4` |
+| 6. Core Mobile UI | Home, all levels and modes, scrolling chests, fixed actions, automatic Computer moves and results | `App.tsx`, `src/screens/`, UI tests |
 
 ## Latest automated validation
 
@@ -23,9 +23,12 @@ See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rule
 | --- | --- |
 | `npm.cmd run typecheck` | Passed, zero TypeScript errors |
 | `npm.cmd run lint` | Passed, zero ESLint errors or warnings |
-| `npm.cmd test` | 8 suites passed. 261 tests passed, 0 failed, 0 skipped |
+| `npm.cmd test` | 9 suites passed. 271 tests passed, 0 failed, 0 skipped |
 
 The following counts describe cases inside the Jest tests.
+
+- `tests/App.test.tsx` and `tests/game-ui.test.tsx` cover selection, level 200,
+  turn controls, timer cleanup, rapid taps, Strict Mode, results and replay.
 
 - `tests/exhaustive.test.ts` compares 1,956 distinct ordered arrays and 30,336
   intervals with exhaustive minimax. Additional fixtures reach 10 chests.
@@ -42,8 +45,11 @@ The following counts describe cases inside the Jest tests.
 ## Architecture and public APIs
 
 The domain modules are independent of React Native. Shared types live in
-`src/types/`. The app entry point is `index.ts`. `App.tsx` renders
-`src/screens/TitleScreen.tsx`.
+`src/types/`. The app entry point is `index.ts`. `App.tsx` retains menu choices
+and creates a session on Start. HomeScreen and GameScreen share controls in
+`src/components/`. GameScreen also renders results. The UI hook `useGameSession`
+guards moves by snapshot identity and clears its 500 ms timer when the snapshot
+or session changes or the screen unmounts. Domain APIs are unchanged.
 
 | Module | Public entry points |
 | --- | --- |
@@ -73,19 +79,21 @@ The domain modules are independent of React Native. Shared types live in
 - Android and iOS are configured in `app.json`. The user reported a successful
   physical iOS test of the Phase 1 title screen. No physical Android test is
   recorded. The current engine has no on-device gameplay verification.
-- The title smoke test and game simulations run in Jest. No device test was
-  performed during this documentation update.
-- There is no gameplay screen, navigation, level or difficulty picker, computer
-  turn scheduling, explanation screen or persistent progress. Sessions are in memory.
+- Metro served Android and iOS bundles successfully. Jest uses mocked safe-area
+  measurements and fake timers. Physical touch targets, insets, long-row
+  scrolling and timing still require device verification.
+- Sessions are in memory. The UI uses neutral styling. Hard explanations are
+  captured by the engine but are not yet displayed.
 
 ## Upcoming work and remaining roadmap
 
-The next phase has no confirmed scope in the repository. The following is a
-proposed sequence, subject to the user's next request.
-
-1. Connect level and difficulty selection to session creation.
-2. Build a playable view with endpoint controls, scores, turn feedback,
-   computer move scheduling, results and restart controls.
-3. Display the saved Hard explanation in a “Why This Chest?” view.
-4. Verify the integrated flows on physical Android and iOS devices, rerun
-   regression checks and update usage and assignment documentation.
+| Phase | Status |
+| --- | --- |
+| 6. Core Mobile UI | Complete, automated checks passed |
+| 7. DP Decision Explanation UI | Next, show the saved “Why This Chest?” decision |
+| 8. Pirate Theme and Visual Design | Pending |
+| 9. Integration and Edge Case Testing | Pending |
+| 10. Physical Mobile Device Testing | Pending on Android and iOS |
+| 11. Final Source Code Review and Bug Fixes | Pending |
+| 12. README and ZIP Submission Package | Pending |
+| 13. Oral Assessment Preparation | Pending |

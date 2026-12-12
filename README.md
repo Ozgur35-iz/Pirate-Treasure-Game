@@ -2,7 +2,25 @@
 
 A mobile game project for the Algorithm Analysis and Design course.
 The project includes deterministic levels, three opponent algorithms and a game engine.
-The app still displays the title screen.
+
+## Playing on mobile
+
+Scroll the level numbers or jump to a milestone, then select Easy, Medium or
+Hard and tap **Start Game**. All 200 levels are unlocked. The starter depends
+on the level. On your turn, tap a highlighted end chest or use **Take Left**
+or **Take Right**. The buttons show the gold values and stay below the scrolling
+board. Swipe horizontally to inspect the full sequence. The computer moves
+automatically after about half a second.
+
+The higher final score wins. **Restart** and **Play Again** reset the same
+configuration. **Main Menu** discards the session and keeps your level and
+difficulty selections until you close the app.
+
+`App.tsx` creates the session on Start and switches between home and game.
+`GameScreen` renders the final result when the session completes. The UI hook
+`useGameSession` schedules one response per Computer snapshot, checks snapshot
+identity before acting and cancels timers on replacement or unmount. The engine
+owns the rules. Safe-area handling uses `react-native-safe-area-context`.
 
 ## Level generation
 
@@ -109,7 +127,7 @@ npm start
 ```
 
 Connect your phone and computer to the same Wi-Fi network. Scan the QR code
-with Expo Go on Android or Camera on iOS. The screen should show **Pirate Treasure**.
+with Expo Go on Android or Camera on iOS. The home screen should show **Pirate Treasure**.
 Press Ctrl+C in the terminal to stop Metro.
 
 For a configured Android emulator, use `npm run android`. The iOS simulator
@@ -119,14 +137,14 @@ requires macOS and Xcode. Use `npm run ios` there.
 
 - `npm run typecheck` checks TypeScript in strict mode.
 - `npm run lint` runs ESLint.
-- `npm test` checks the title, levels, opponents and full games across all modes.
+- `npm test` checks mobile interactions, turn timers, levels, opponents and full games.
 - `npx expo install --check` checks package versions against Expo SDK 58.
 
 ## Layout
 
 - `index.ts` registers the root component in `App.tsx`.
-- `src/screens/` contains screens.
-- `src/components/` is reserved for reusable UI.
+- `src/screens/` contains the home and game screens and session hook.
+- `src/components/` contains reusable controls, the chest row and shared styles.
 - `src/game/` manages sessions and immutable state transitions.
 - `src/algorithms/` contains the opponent factory and three strategies.
 - `src/level-generation/` generates individual levels and the full set.

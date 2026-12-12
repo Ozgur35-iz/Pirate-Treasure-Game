@@ -51,6 +51,15 @@ Android and iOS. It uses React Native, Expo, TypeScript, npm and Jest.
   Right at +6, takes 3 on the right, then takes 8 after either Player response.
   Computer wins 11-5.
 
+# Assignment UI Requirements
+
+- Make every level selectable with all three opponent modes.
+- Clearly display both scores, the current turn and the selectable endpoints.
+- Display chests in a single horizontally scrollable sequence.
+- Keep both endpoint actions easily accessible even on 100-chest levels.
+- Hard mode must provide a "Why This Chest?" view showing the saved pre-move
+  sequence, both candidate score differences and the selected endpoint.
+
 # Validation Rules
 
 Add meaningful automated tests for new behavior and preserve existing
