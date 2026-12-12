@@ -16,3 +16,6 @@ ios/
 *.mobileprovision
 .DS_Store
 Thumbs.db
+
+# Keep the university assignment handout local and out of Git.
+/ceng301_odev3 (2).pdf

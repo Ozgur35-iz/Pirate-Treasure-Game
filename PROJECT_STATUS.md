@@ -1,11 +1,10 @@
 # Pirate Treasure project status
 
-**Phase 11 complete. Ready for submission packaging against the documented
-requirements.** No blocking defect was found. Phase 12 documentation and ZIP
-preparation are pending. The original assignment handout was unavailable, so
-any additional grading or packaging requirements remain unverified.
+**Phase 12 complete. The verified source ZIP is ready for manual upload to UBS.**
+The submission has not been uploaded. The assignment deadline is 21 December
+2026. The handout also announces a review during the final week of the term.
 
-Phase 11 was validated on 2026-12-12 in the working tree based on `48d0682`.
+Phase 12 was validated on 2026-12-12 in the working tree based on `1d3518f`.
 See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rules.
 
 ## Completed phases
@@ -23,6 +22,41 @@ See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rule
 | 9. Integration and Edge Case Testing | App journeys, timing, themed controls and complete 100-move UI game | `48d0682` |
 | 10. Physical Mobile Device Testing | All eight manual groups completed by the user on iPhone. Android pending | User report and 159-second recording summary below |
 | 11. Final Code Review and Quality Assurance | Compliance, regression and repository hygiene review | Review findings and automated checks below |
+| 12. Final Documentation and ZIP Submission Package | Professor-facing README, explicit manifest, independent install and validation | Archive record below |
+
+## Phase 12 submission record
+
+Reviewed all three pages of the original 2026 Assignment 3 PDF, including the
+control diagram and submission instructions. The requirements match the
+compliance matrix below. The figure illustrates the control position as Level 1.
+The numbered levels use deterministic generation. The exact computer-first
+`[4, 8, 1, 3]` example is available through the test command in README.md.
+The handout allows individual or two-person work and AI tools. It specifies a
+source ZIP via UBS, with no separate binary, report or handout required.
+
+The root-level assignment PDF `ceng301_odev3 (2).pdf` is intentionally
+excluded from Git and retained locally. This ignore rule was added after
+packaging. The verified submission ZIP remains unchanged.
+
+- `../Pirate-Treasure.zip` contains 42 files under `Pirate-Treasure/`, totaling
+  174,733 bytes compressed including ZIP metadata. SHA-256 is
+  `a415ec70132262cec1586d04be901bc3d7e305ea8f38500e3bfc74a026a42649`.
+- The explicit manifest includes nine root files, 19 source files and 14 test
+  files including the oracle. Artwork is inline SVG. No internal development
+  documents, PDF, media, secrets, Git data, dependencies, caches or build
+  artifacts were packaged. ZIP CRC, file list and byte comparisons passed
+  before and after testing. No local machine paths were found in submitted files.
+- A fresh temporary extraction outside the repository started without
+  node_modules and with NODE_PATH cleared. Real `npm.cmd ci` on Windows with
+  Node 26.13.1 and npm 11.20.0 installed 1,246 packages and audited 1,247.
+  All 15 direct packages resolved locally. npm reported 25 moderate vulnerabilities,
+  deprecation warnings and an install-script warning for @parcel/watcher.
+  No dependency changes or audit fixes were applied.
+- Both the workspace and extraction passed strict type checking, lint and all
+  302 tests across 13 suites with zero failures or skips. The extraction also
+  passed Expo compatibility and the original level fingerprint check. Metro
+  started from the extracted folder with a cleared cache. Android (892 modules)
+  and iOS (891 modules) served HTTP 200. Physical Android remains unverified.
 
 ## Phase 11 review findings
 
@@ -91,7 +125,7 @@ The following counts describe cases inside the Jest tests.
 - `tests/game.test.ts` confirms both Player responses to the professor's example.
   Hard opens with 3, then takes 8 and wins 11-5 in both branches.
 
-## Assignment compliance matrix reviewed in Phase 11
+## Assignment compliance matrix checked against the original PDF in Phase 12
 
 All checks below passed at the source and automated-test level. Paths in the
 second column are relative to `src/`. Test names are relative to `tests/`.
@@ -191,5 +225,5 @@ frame rates. Metro bundling does not verify native Android behavior.
 | 9. Integration and Edge Case Testing | Complete, automated checks passed |
 | 10. Physical Mobile Device Testing | User completed iPhone testing. Physical Android pending |
 | 11. Final Source Code Review and Bug Fixes | Complete |
-| 12. README and ZIP Submission Package | Next |
+| 12. README and ZIP Submission Package | Complete, clean extraction and installation verified |
 | 13. Oral Assessment Preparation | Pending |

@@ -1,187 +1,214 @@
 # Pirate Treasure
 
-A mobile game project for the Algorithm Analysis and Design course.
-The project includes deterministic levels, three opponent algorithms and a game engine.
+Algorithm Analysis and Design · Assignment 3 · 2026
 
-## Playing on mobile
+Pirate Treasure is a two-player mobile game against a computer opponent.
+Each turn offers just two choices. A large reward now can expose an even
+larger one on the next turn. Play the same level against Random, Greedy
+and Dynamic Programming to compare their decisions.
 
-Scroll the level numbers or jump to a milestone, then select Easy, Medium or
-Hard and tap **Start Game**. All 200 levels are unlocked. The starter depends
-on the level. On your turn, tap a highlighted end chest or use **Take Left**
-or **Take Right**. The buttons show the gold values and stay below the scrolling
-board. Swipe horizontally to inspect the full sequence. The computer moves
-automatically after about half a second.
+## Install and launch
 
-The higher final score wins. **Restart** and **Play Again** reset the same
-configuration. **Main Menu** discards the session and keeps your level and
-difficulty selections until you close the app.
+Use Node.js LTS with npm, an internet connection for installation and
+Expo Go compatible with **Expo SDK 58**. The project uses React Native
+0.88.2, React 19.3.0 and strict TypeScript. No backend, database, private
+keys or project-specific environment variables are required.
 
-`App.tsx` creates the session on Start and switches between home and game.
-`GameScreen` renders the final result when the session completes. The UI hook
-`useGameSession` schedules one response per Computer snapshot, checks snapshot
-identity before acting and cancels timers on replacement or unmount. The engine
-owns the rules. Safe-area handling uses `react-native-safe-area-context`.
+1. Extract the ZIP. Open PowerShell in the extracted `Pirate-Treasure`
+   folder containing `package.json`. Install the exact locked dependencies.
 
-## Visual design
+   ```powershell
+   npm.cmd ci
+   ```
 
-The midnight-blue sea, ship silhouette, kraken crest, planked deck and iron-bound
-chests are original inline vectors in `src/components/Maritime.tsx`, drawn with
-Expo-compatible `react-native-svg`. No network images or custom fonts are needed.
-Shared colors and system typography live in `src/components/styles.ts`.
+2. **Physical iPhone:** Sign in to the Expo CLI with your own Expo account.
+   Open Expo Go, tap the account icon and sign in with the **same account**.
+   Allow Local Network access on the phone.
+   See [Expo's iOS setup guide](https://docs.expo.dev/get-started/set-up-your-environment/?device=physical&mode=expo-go&platform=ios).
 
-Gold marks primary actions. Seafoam outlines and text labels identify available
-ends and the saved choice in Hard mode. During the computer turn, the fixed
-buttons stay visible but dim. The results screen repeats the crest with gold
-for a win, copper for a loss and seafoam for a draw.
+   ```powershell
+   npx.cmd expo login
+   ```
 
-## Why This Chest?
+3. Connect the phone and computer to the same Wi-Fi network. Start Metro
+   and keep the terminal open.
 
-In Hard mode, **Why This Chest?** becomes available after the first computer
-move and stays available on the results screen. The highlighted chest and
-candidate show the computer's choice. Swipe the chest row to inspect the full
-sequence as it was before that move. Both estimates use the saved decision
-and assume optimal play from then on. Positive numbers favor the computer,
-negative numbers favor you and zero means equal gold on those chests alone.
-Earlier scores are excluded. Equal estimates favor Left.
+   ```powershell
+   npm.cmd start
+   ```
 
-Opening this screen pauses a pending Computer turn. **Close** or Android Back
-returns to the same game and gives a pending response a fresh 500 ms delay.
-The next computer move replaces the explanation. Restart and Play Again clear it.
+4. On **Android**, use the QR scanner in Expo Go. On **iPhone**, scan
+   with Camera and open the link in Expo Go. The home screen shows the
+   level and difficulty controls. Press Ctrl+C in the terminal to stop Metro.
 
-## Device testing record
+If the phone cannot connect, check that the network allows communication
+between devices and that the firewall permits Node.js on the local network.
+See [Expo connection troubleshooting](https://docs.expo.dev/troubleshooting/development-server-connection/).
 
-The user reported completing all five Phase 6 manual test groups on iPhone,
-including the home screen, Level 1 Medium gameplay, Level 200 Medium with
-100 chests, fixed endpoint controls and the result screen. The user also
-reported completing the Phase 7 and 8 iPhone checks and all eight Phase 10
-manual groups on iPhone. Physical Android testing remains pending.
-See [PROJECT_STATUS.md](PROJECT_STATUS.md) for coverage and limits.
+For a configured Android emulator, run `npm.cmd run android`. The iOS
+Simulator requires macOS and Xcode. On macOS or Linux use `npm` and `npx`
+in place of `npm.cmd` and `npx.cmd`.
 
-## Level generation
+## Rules and controls
 
-Import `getLevel(number)` or `getAllLevels()` from `src/level-generation`.
-Levels run from 1 through 200. Invalid numbers throw a `RangeError`.
-Each level has `n = min(100, 4 + 2 * floor((level - 1) / 2))` chests.
-The level number seeds a fresh SplitMix32 generator. Its first draw selects
-Player or Computer. A partial Fisher-Yates shuffle then selects and orders
-`n` distinct integers from 1 through `2n`, using rejection sampling to avoid
-modulo bias. The same level always starts identically across opponent modes
-and app restarts without storage. Level objects and arrays are frozen.
+- Choose any level from 1 to 200 using the scrollable picker or quick jumps.
+  Choose a difficulty and tap **Start Game**. The level determines who starts.
+- All chest values are visible in one horizontally scrollable row. The
+  participants alternate turns. Tap a highlighted end chest or use **Take
+  Left** or **Take Right**. Both buttons stay fixed while the row scrolls,
+  including on 100-chest levels.
+- Each turn removes one endpoint and adds its gold to the acting participant's
+  score. The interior chests stay in order. With one chest left, either button
+  takes it once. The computer moves automatically after about 500 ms.
+- The screen shows both scores and whose turn it is. The last move ends the
+  game. The higher score wins and equal scores give a draw.
+- **Restart** and **Play Again** restore the same opening. **Main Menu**
+  lets you change levels or opponents. Sessions are kept in memory.
+
+**Quick demonstration:** Level 2 starts with the computer. Choose Hard, wait
+for its move and open **Why This Chest?**. Try Level 99 for a computer-first
+game with 100 chests.
+
+## Deterministic levels
+
+For level `L`, the number of chests is
+
+```text
+n = min(100, 4 + 2 * floor((L - 1) / 2))
+```
+
+| Levels | Chests | Inclusive gold range |
+| --- | ---: | ---: |
+| 1–2 | 4 | 1–8 |
+| 3–4 | 6 | 1–12 |
+| 5–6 | 8 | 1–16 |
+| 95–96 | 98 | 1–196 |
+| 97–200 | 100 | 1–200 |
+
+Each level number seeds a fresh SplitMix32 generator. The first draw selects
+the starting participant. A partial Fisher-Yates shuffle of 1 through 2n
+selects n distinct integers in random order. Rejection sampling avoids
+modulo bias. Values may recur in other levels. Replays and difficulty changes
+preserve both the opening sequence and the starter. Easy's later moves can vary.
 
 ## Opponent algorithms
 
-Create one opponent per chest sequence. Pass inclusive, zero-based indices into
-the original sequence for each decision. Empty sequences, invalid intervals and
-unsupported difficulties throw a `RangeError`.
+- **Easy — Random.** A uniform draw below 0.5 selects Left. Otherwise the
+  computer selects Right. The choice is independent of chest values.
+- **Medium — Greedy.** Take the larger visible endpoint without looking ahead.
+- **Hard — Dynamic Programming.** Compare the two achievable score differences
+  assuming optimal subsequent play by both participants. Choose the larger.
 
-```ts
-import { createOpponent } from './src/algorithms';
+Medium and Hard choose Left on ties. All three record Left for a singleton.
 
-const hard = createOpponent('Hard', [4, 8, 1, 3]);
-const move = hard.decide(0, 3);
-const advantage = hard.difference(0, 3);
-```
+### Interval recurrence
 
-| Difficulty | Rule | Setup time | Extra space | Time per decision |
-| --- | --- | --- | --- | --- |
-| Easy | Randomly choose either end with equal probability | O(1) | O(1) | O(1) |
-| Medium | Take the larger endpoint | O(1) | O(1) | O(1) |
-| Hard | Maximize the final score difference | O(n²) | O(n²) | O(1) |
-
-Easy uses `Math.random` by default. An optional third argument supplies a draw
-in [0, 1) for tests. Draws below 0.5 choose Left. Medium and Hard break ties
-to the left. All three return Left for a single chest.
-
-Hard stores a private copy of the chest values A and builds a table in order
-of increasing interval length. DP[i][j] is the current participant's gold minus
-the other participant's gold from that remaining interval alone, assuming
-optimal play by both. The participant changes after each choice, so subtract
-the next participant's advantage.
+Let `A` be the original sequence. For inclusive indices `i` and `j`,
+`DP[i][j]` is the maximum gold difference the participant to move can
+achieve over the other participant on that interval.
 
 ```text
 DP[i][i] = A[i]
-DP[i][j] = max(A[i] - DP[i+1][j], A[j] - DP[i][j-1])
+leftDifference  = A[i] - DP[i+1][j]     for i < j
+rightDifference = A[j] - DP[i][j-1]     for i < j
+DP[i][j] = max(leftDifference, rightDifference)
 ```
 
-Preprocessing fills n(n+1)/2 valid entries once. Each later decision uses
-at most two table reads and constant extra space. Hard returns the original
-bounds, both endpoint values and both candidate differences with the move.
+Taking an endpoint leaves the next turn to the opponent, so the opponent's
+best remaining advantage is subtracted. Fill all singletons first, then
+intervals of increasing length. Each shorter interval is ready when needed.
+A Hard session reuses the same private table for every move.
 
-In the professor's example above, the computer starts. Medium takes 4 on the
-left. Hard compares 4 - 6 = -2 with 3 - (-3) = +6 and takes 3 on the right,
-giving the computer an optimal final lead of 6.
+### Why This Chest?
 
-## Game sessions
+After each Hard computer move, this screen shows the saved **pre-move**
+sequence, both endpoint values, both candidate differences and the chosen
+side. Positive values favor the computer, negative values favor the player,
+and zero means equal gold on the remaining interval. Earlier scores are
+excluded, so the final game margin may differ. The latest explanation
+remains available on the result screen.
 
-```ts
-import { createGame } from './src/game';
+Opening the explanation pauses a pending response. **Close** or Android Back
+resumes play with a fresh delay. Restarting clears the saved decision.
 
-const game = createGame(1, 'Hard');
-const initial = game.getState();
-const next = initial.turn === 'Player' ? game.playerMove('Left') : game.computerMove();
+### Assignment control example
+
+The computer starts with `[4, 8, 1, 3]`. Greedy takes 4 and exposes 8.
+Hard compares the following two openings.
+
+| Opening | Calculation | Computer advantage |
+| --- | --- | ---: |
+| Left, 4 gold | `4 - DP[1][3] = 4 - 6` | -2 |
+| Right, 3 gold | `3 - DP[0][2] = 3 - (-3)` | +6 |
+
+Hard takes 3. Whether the player takes 4 or 1, the computer next takes 8.
+The computer collects 11 and the player collects 5. The example is a
+controlled fixture, separate from the numbered levels. To run both branches
+through the game engine and interface, use
+
+```powershell
+npm.cmd test -- tests/session-integration.test.tsx -t "professor replay"
 ```
 
-Each call to a move method takes one endpoint and returns a frozen snapshot.
-The caller schedules each turn. Wrong turns and moves after completion throw
-an Error. Invalid sides on a Player turn and invalid configurations throw a
-RangeError. Rejections preserve the current snapshot and consume no random draw.
+## Complexity
 
-Snapshots expose the original `chests`, inclusive `left` and `right` indices,
-`remaining` (use its length for the count), `leftValue`, `rightValue`, both
-scores, `turn`, `status`, `result`, `history` and `explanation`. Each move credits
-the acting participant and records the original index and both updated scores.
-Turns alternate until the last chest. Then status becomes Completed, turn and
-endpoint values become null, and the higher score wins (Player, Computer or Draw).
+Here n is the original chest count. Space includes the opponent's private
+storage. A random draw is assumed to take constant time.
 
-The session privately reuses one opponent. Each Hard computer move saves its
-move number, frozen pre-move sequence and decision. Candidate differences cover
-only that remaining interval and exclude earlier scores. Player moves and
-completion preserve the latest explanation. Other modes always expose null.
+| Opponent | Preprocessing time | Auxiliary space | Decision time |
+| --- | ---: | ---: | ---: |
+| Random | O(1) | O(1) | O(1) |
+| Greedy | O(1) | O(1) | O(1) |
+| Dynamic Programming | O(n²) | O(n²) | O(1) |
 
-`restart()` resets play on the original configuration. `changeDifficulty(mode)`
-keeps the level and starter. `changeLevel(number)` loads a generated level at the
-current difficulty. All three clear history, scores and explanations. For tests,
-`createCustomGame(level, mode)` copies a Level with 1–100 positive integer chests
-and a safe integer total. Both factories accept an optional third argument for
-Easy's random source.
+Generation takes expected O(n) time and O(n) space. Hard computes
+n(n+1)/2 valid intervals in an n by n table. A decision reads at most
+two entries and uses O(1) additional space.
 
-Preparing a new sequence takes expected O(n) time and O(n) space for Easy and
-Medium, or O(n²) time and space for Hard. Decisions take O(1). Each move copies
-h history entries and r remaining values, costing O(h + r + 1) time and space.
-Reading the current snapshot and restarting are O(1). A full game costs O(n²)
-time. Retaining all snapshots can consume O(n²) space.
+The engine copies h previous history entries and r remaining values into
+each immutable snapshot. An accepted move costs O(h + r + 1) time and
+additional space. A full game takes O(n²) time. With only the current
+snapshot, live session storage is O(n) for Easy and Medium and O(n²) for
+Hard. Retaining every snapshot can consume O(n²) space in any mode.
+Rendering a row of r chests takes O(r) time and UI space.
 
-## Setup
+## Project structure
 
-Install Node.js LTS with npm and an Expo Go release supporting Expo SDK 58.
-From the repository root, install the locked dependencies and start Metro.
+| Path | Responsibility |
+| --- | --- |
+| `index.ts`, `App.tsx` | Expo entry point, menu choices and session creation |
+| `src/level-generation/` | Deterministic levels via `getLevel` and `getAllLevels` |
+| `src/algorithms/` | Opponent factory, endpoint strategies and interval validation |
+| `src/game/` | Sessions, immutable moves, scoring, results and explanations |
+| `src/types/` | Shared TypeScript contracts |
+| `src/screens/` | Home, gameplay, results, explanation and turn scheduling |
+| `src/components/` | Controls, styles and original inline SVG artwork |
+| `tests/` | Jest suites, independent minimax oracle and integration tests |
 
-```sh
-npm ci
-npm start
-```
+## Commands and verification
 
-Connect your phone and computer to the same Wi-Fi network. Scan the QR code
-with Expo Go on Android or Camera on iOS. The home screen should show **Pirate Treasure**.
-Press Ctrl+C in the terminal to stop Metro.
+Run these commands from the folder containing `package.json`.
 
-For a configured Android emulator, use `npm run android`. The iOS simulator
-requires macOS and Xcode. Use `npm run ios` there.
+| Command | Purpose |
+| --- | --- |
+| `npm.cmd ci` | Install dependencies from the lockfile |
+| `npm.cmd start` | Start Metro for Expo Go |
+| `npm.cmd run android` | Launch on a configured Android target |
+| `npm run ios` | Launch the iOS Simulator on macOS |
+| `npm.cmd run typecheck` | Run strict TypeScript checking |
+| `npm.cmd run lint` | Run ESLint |
+| `npm.cmd test` | Run all Jest suites serially |
+| `npx.cmd expo install --check` | Check SDK dependency compatibility |
 
-## Checks
+**Automated results:** 13 suites passed, 302 tests passed, 0 failed and
+0 skipped. TypeScript and ESLint passed. The tests compare Hard with an
+independent exhaustive minimax oracle on small inputs and a separate
+guaranteed-gold calculation across 689,344 generated intervals. They also
+simulate 600 complete games, covering all 200 levels in all three modes.
 
-- `npm run typecheck` checks TypeScript in strict mode.
-- `npm run lint` runs ESLint.
-- `npm test` checks mobile interactions, turn timers, levels, opponents and full games.
-- `npx expo install --check` checks package versions against Expo SDK 58.
-
-## Layout
-
-- `index.ts` registers the root component in `App.tsx`.
-- `src/screens/` contains the home and game screens and session hook.
-- `src/components/` contains reusable controls, the chest row and shared styles.
-- `src/game/` manages sessions and immutable state transitions.
-- `src/algorithms/` contains the opponent factory and three strategies.
-- `src/level-generation/` generates individual levels and the full set.
-- `src/types/` contains shared TypeScript types.
-- `tests/` contains automated tests.
+**Device evidence:** The project author reported completing all eight manual
+test groups on a physical iPhone, including all three modes, Level 200 with
+100 chests, scrolling, fixed controls, four-digit scores, Hard explanations,
+restart and returning from the iOS home screen. Android and iOS development
+bundles were generated successfully. **Physical Android testing remains
+unverified.**
