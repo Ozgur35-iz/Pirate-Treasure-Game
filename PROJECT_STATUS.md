@@ -1,9 +1,10 @@
 # Pirate Treasure project status
 
-**Current milestone — Phase 8 complete.** Home, gameplay, results and Hard
-explanations share the maritime theme. Phase 9 integration testing is next.
+**Current milestone — Phase 9 automated integration and edge case testing complete.**
+Physical mobile device testing is next. No production defect was reproduced
+in these scenarios. No production code, dependencies or APIs changed.
 
-Phase 8 was validated on 2026-12-12 in the working tree based on `39a164f`.
+Phase 9 was validated on 2026-12-12 in the working tree based on `6430791`.
 See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rules.
 
 ## Completed phases
@@ -17,7 +18,8 @@ See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rule
 | 5. Game engine and state management | Isolated sessions, turns, scores, results, history, explanations and resets | `b524db4` |
 | 6. Core Mobile UI | Home, all levels and modes, scrolling chests, fixed actions, automatic Computer moves and results | `a000fbc` |
 | 7. DP Decision Explanation UI | Hard-only saved decision screen with pause and resume | `39a164f` |
-| 8. Pirate Theme and Visual Design | Storm backdrop, original crest, plunder chests and themed screens | `src/components/Maritime.tsx`, `src/components/styles.ts` |
+| 8. Pirate Theme and Visual Design | Storm backdrop, original crest, plunder chests and themed screens | `6430791` |
+| 9. Integration and Edge Case Testing | App journeys, timing, themed controls and complete 100-move UI game | `tests/app-integration.test.tsx`, `tests/session-integration.test.tsx` |
 
 ## Latest automated validation
 
@@ -25,11 +27,22 @@ See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rule
 | --- | --- |
 | `npm.cmd run typecheck` | Passed, zero TypeScript errors |
 | `npm.cmd run lint` | Passed, zero ESLint errors or warnings |
-| `npm.cmd test` | 11 suites passed. 289 tests passed, 0 failed, 0 skipped |
+| `npm.cmd test` | 13 suites passed. 301 tests passed, 0 failed, 0 skipped |
+| `npx.cmd expo install --check` | Dependencies are up to date |
+| `git diff --check` | Passed |
 | Metro development bundles | Android and iOS returned HTTP 200 and included the themed components |
 
 The following counts describe cases inside the Jest tests.
 
+- The two integration suites add 12 tests. App journeys cover Easy victory,
+  Medium defeat, Hard draw, replay, changing level and mode, and starting levels
+  1, 2, 3, 4, 95, 96, 97, 99, 100 and 200. Level 99 Hard completed 100 moves
+  through GameScreen with both fixed actions present at every turn. The scripted
+  Player took alternating ends and finished with 3,871 gold to the Computer's 6,211.
+- Fake timers cover repeated restarts and explanation opening at 499 ms,
+  fresh delays on close, leaving for another session and Strict Mode unmount.
+  Batched events cover repeated, alternating and mixed chest/button presses.
+  Both professor branches compare the UI with history and independent minimax.
 - `tests/theme.test.ts` checks seven opaque text and background pairs for at
   least 4.5:1 contrast and minimum button and chest dimensions of 48 by 48.
 - `tests/explanation-ui.test.tsx` checks the professor's opening, signed
@@ -48,6 +61,27 @@ The following counts describe cases inside the Jest tests.
   endpoint legality, turn order, gold conservation and final outcomes.
 - `tests/game.test.ts` confirms both Player responses to the professor's example.
   Hard opens with 3, then takes 8 and wins 11-5 in both branches.
+
+## Phase 9 assignment compliance matrix
+
+All checks below passed at the source and automated-test level. Paths in the
+second column are relative to `src/`. Test names are relative to `tests/`.
+
+| Requirement | Production source | Verification |
+| --- | --- | --- |
+| Exactly 200 unlocked levels | `screens/HomeScreen.tsx`, `level-generation/index.ts` | `app-integration.test.tsx` checks 200 ordered, enabled choices and starts ten boundary levels |
+| Chest count formula and cap | `level-generation/index.ts` | `level-generation.test.ts` checks all counts and the 96/97 transition |
+| Distinct integers in 1 through 2n | `level-generation/index.ts` | `level-generation.test.ts` checks range, integrality and set size |
+| Same sequence and starter across modes and replays | `game/index.ts`, `level-generation/index.ts` | `session-integration.test.tsx` checks all 600 configurations and restarts. `level-verification.test.ts` pins the fingerprint |
+| Random equal halves independent of values | `algorithms/random.ts` | `opponent-verification.test.ts` uses a fixed draw grid |
+| Greedy takes the larger end, Left on ties | `algorithms/greedy.ts` | `exhaustive.test.ts`, `opponents.test.ts` |
+| Hard bottom-up optimal differences, ties and table reuse | `algorithms/dynamic-programming.ts`, `game/index.ts` | `exhaustive.test.ts`, `level-verification.test.ts`, `opponents.test.ts` |
+| Endpoint-only choices, including singleton and completion | `components/ChestRow.tsx`, `game/state.ts` | `game-ui.test.tsx`, `game.test.ts`, `session-integration.test.tsx` |
+| Alternating turns, scoring and conservation | `game/index.ts`, `game/state.ts`, `screens/useGameSession.ts` | `game-simulation.test.ts`, `session-integration.test.tsx` |
+| Win, loss and draw | `game/state.ts`, `screens/GameScreen.tsx` | `app-integration.test.tsx` completes all three modes from Home |
+| Hard pre-move history, candidate differences and wording | `game/index.ts`, `screens/ExplanationScreen.tsx` | `session-integration.test.tsx` checks original indices, values, actions and intervals. `explanation-ui.test.tsx` covers signs, ties, singleton and reset |
+| Fixed endpoint actions and horizontal rows at 100 chests | `screens/GameScreen.tsx`, `components/ChestRow.tsx`, `screens/ExplanationScreen.tsx` | `App.test.tsx`, `session-integration.test.tsx`, `explanation-ui.test.tsx` check structure and action states |
+| Safe areas, SVG touch exclusion, endpoint labels and contrast | `../App.tsx`, `components/Maritime.tsx`, `components/Button.tsx`, `components/styles.ts` | `app-integration.test.tsx`, `theme.test.ts` check rendered properties and style values |
 
 ## Architecture and public APIs
 
@@ -95,12 +129,17 @@ the memoized chest drawing. Rendering a row of r chests remains O(r).
   test groups on a physical iPhone, including the home screen, Level 1 Medium
   gameplay, Level 200 Medium rendering with 100 chests, fixed endpoint controls
   and the game result screen.
-- Physical Android testing remains pending. Phase 7 has automated coverage only.
-  The Android Back listener was tested with a mock. Verify actual scrolling,
-  candidate layout and back behavior on devices.
-- Sessions are in memory. Phase 8 styling has automated checks only. Verify the
-  crest, gradient, system fonts, safe areas, disabled states and 100-chest
-  scrolling performance on physical devices.
+- The user reported completing the Phase 7 and 8 iPhone manual test groups
+  and provided screenshot descriptions. Phase 8 evidence covers the themed home,
+  Level 1 Medium, Level 100 Hard with 99 chests after the Computer opening,
+  the themed Hard explanation and a Hard victory. These reports do not independently
+  establish Level 200 device coverage. No physical checks were performed in Phase 9.
+- Physical Android testing remains pending. Verify Android Back (mocked in Jest),
+  native touch handling, insets, scrolling performance and rapid interactions on devices.
+  Inspect small widths and large system text for wrapping in the fixed-width level
+  buttons, paired score and candidate panels, and three-digit endpoint actions.
+  The rendered tree verifies hierarchy and text, not pixel fit or frame rate.
+- Sessions are in memory.
 
 ## Upcoming work and remaining roadmap
 
@@ -109,7 +148,7 @@ the memoized chest drawing. Rendering a row of r chests remains O(r).
 | 6. Core Mobile UI | Complete, automated checks passed |
 | 7. DP Decision Explanation UI | Complete, automated checks passed |
 | 8. Pirate Theme and Visual Design | Complete, automated checks and both Metro bundles passed |
-| 9. Integration and Edge Case Testing | Next |
+| 9. Integration and Edge Case Testing | Complete, automated checks passed |
 | 10. Physical Mobile Device Testing | Pending on Android and iOS |
 | 11. Final Source Code Review and Bug Fixes | Pending |
 | 12. README and ZIP Submission Package | Pending |
