@@ -99,6 +99,18 @@ test('zero differences tie and select Left', async () => {
   expect(screen.getByText('Chosen: Left · 7 gold')).toBeTruthy();
 });
 
+test('equal negative differences select Left even when Right contains more gold', async () => {
+  // Either opening leaves 138 for the Player and 42 in total for the Computer.
+  const session = fixture([13, 138, 29]);
+  await render(view(session));
+  await advance();
+  expect(session.getState().history[0]).toMatchObject({ side: 'Left', value: 13 });
+  await press(title);
+  expect(screen.getAllByText('-96')).toHaveLength(2);
+  expect(screen.getByText('Chosen: Left · 13 gold')).toBeTruthy();
+  expect(screen.getByText(/breaks ties by choosing Left/)).toBeTruthy();
+});
+
 test('a negative optimal difference means a smaller deficit', async () => {
   await render(view(fixture([4, 1, 3, 9, 2])));
   await advance();

@@ -53,8 +53,9 @@ The next computer move replaces the explanation. Restart and Play Again clear it
 The user reported completing all five Phase 6 manual test groups on iPhone,
 including the home screen, Level 1 Medium gameplay, Level 200 Medium with
 100 chests, fixed endpoint controls and the result screen. The user also
-reported completing the Phase 7 and 8 iPhone checks. Physical Android testing
-remains pending. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for coverage and limits.
+reported completing the Phase 7 and 8 iPhone checks and all eight Phase 10
+manual groups on iPhone. Physical Android testing remains pending.
+See [PROJECT_STATUS.md](PROJECT_STATUS.md) for coverage and limits.
 
 ## Level generation
 

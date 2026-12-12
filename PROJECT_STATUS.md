@@ -1,15 +1,16 @@
 # Pirate Treasure project status
 
-**Current milestone — Phase 9 automated integration and edge case testing complete.**
-Physical mobile device testing is next. No production defect was reproduced
-in these scenarios. No production code, dependencies or APIs changed.
+**Phase 11 complete. Ready for submission packaging against the documented
+requirements.** No blocking defect was found. Phase 12 documentation and ZIP
+preparation are pending. The original assignment handout was unavailable, so
+any additional grading or packaging requirements remain unverified.
 
-Phase 9 was validated on 2026-12-12 in the working tree based on `6430791`.
+Phase 11 was validated on 2026-12-12 in the working tree based on `48d0682`.
 See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rules.
 
 ## Completed phases
 
-| Phase | Delivered | Git evidence |
+| Phase | Delivered | Evidence |
 | --- | --- | --- |
 | 1. Project setup | Expo SDK 58, React Native, strict TypeScript, npm, ESLint, Jest and title screen | `eb34b2c` |
 | 2. Level generation | 200 deterministic, immutable levels and shared types | `c6d5dc1` |
@@ -19,7 +20,31 @@ See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rule
 | 6. Core Mobile UI | Home, all levels and modes, scrolling chests, fixed actions, automatic Computer moves and results | `a000fbc` |
 | 7. DP Decision Explanation UI | Hard-only saved decision screen with pause and resume | `39a164f` |
 | 8. Pirate Theme and Visual Design | Storm backdrop, original crest, plunder chests and themed screens | `6430791` |
-| 9. Integration and Edge Case Testing | App journeys, timing, themed controls and complete 100-move UI game | `tests/app-integration.test.tsx`, `tests/session-integration.test.tsx` |
+| 9. Integration and Edge Case Testing | App journeys, timing, themed controls and complete 100-move UI game | `48d0682` |
+| 10. Physical Mobile Device Testing | All eight manual groups completed by the user on iPhone. Android pending | User report and 159-second recording summary below |
+| 11. Final Code Review and Quality Assurance | Compliance, regression and repository hygiene review | Review findings and automated checks below |
+
+## Phase 11 review findings
+
+Reviewed the production source, test suites, configuration, dependency metadata
+and documentation against the invariants in AGENTS.md and the matrix below.
+
+- **Critical and major:** None identified. No changes to application behavior,
+  public APIs, algorithms, level data, visuals or dependencies.
+- **Minor, corrected:** The previous ignore patterns missed `.env.local`,
+  `.env.development`, `.env.production` and `release.keystore`. Updated
+  `.gitignore` to cover environment variants and keystores while allowing
+  `.env.example`. All seven sensitive filename probes and the template exception
+  passed with `git check-ignore --no-index` after the correction.
+- **Optional improvement:** Check large font settings on narrow devices before
+  considering layout changes. No overflow was reproduced during this review.
+- The tracked-file scan found no obvious embedded credentials, machine-specific
+  paths, debug logging, temporary files or generated bundles. Local Expo state
+  and installed packages are ignored. A pattern scan cannot exclude every secret.
+- Direct manifest and lockfile entries match. All locked download URLs point
+  to the npm registry with no embedded credentials. The installed direct
+  dependency tree passed `npm.cmd ls --depth=0`. The offline `npm ci` dry run
+  passed with scripts disabled. A clean reinstall was not performed.
 
 ## Latest automated validation
 
@@ -27,7 +52,8 @@ See [README.md](README.md) for setup and [AGENTS.md](AGENTS.md) for project rule
 | --- | --- |
 | `npm.cmd run typecheck` | Passed, zero TypeScript errors |
 | `npm.cmd run lint` | Passed, zero ESLint errors or warnings |
-| `npm.cmd test` | 13 suites passed. 301 tests passed, 0 failed, 0 skipped |
+| `npm.cmd test` | 13 suites passed. 302 tests passed, 0 failed, 0 skipped |
+| TypeScript with unused local and parameter checks | Passed |
 | `npx.cmd expo install --check` | Dependencies are up to date |
 | `git diff --check` | Passed |
 | Metro development bundles | Android and iOS returned HTTP 200 and included the themed components |
@@ -47,6 +73,9 @@ The following counts describe cases inside the Jest tests.
   least 4.5:1 contrast and minimum button and chest dimensions of 48 by 48.
 - `tests/explanation-ui.test.tsx` checks the professor's opening, signed
   differences, ties, a singleton, 100 saved chests, navigation, reset and timers.
+  The new independent fixture `[13, 138, 29]` verifies two displayed -96
+  differences and a recorded Left choice of 13 despite the larger right chest.
+  This fixture does not identify the exact interval in the iPhone recording.
 - `tests/App.test.tsx` and `tests/game-ui.test.tsx` cover selection, level 200,
   turn controls, timer cleanup, rapid taps, Strict Mode, results and replay.
 
@@ -62,7 +91,7 @@ The following counts describe cases inside the Jest tests.
 - `tests/game.test.ts` confirms both Player responses to the professor's example.
   Hard opens with 3, then takes 8 and wins 11-5 in both branches.
 
-## Phase 9 assignment compliance matrix
+## Assignment compliance matrix reviewed in Phase 11
 
 All checks below passed at the source and automated-test level. Paths in the
 second column are relative to `src/`. Test names are relative to `tests/`.
@@ -125,6 +154,17 @@ the memoized chest drawing. Rendering a row of r chests remains O(r).
 
 ## Device testing and limitations
 
+**Phase 10 was performed by the user on a physical iPhone.** The user completed
+all eight manual test groups and supplied a 159-second screen recording.
+According to the supplied review of the frames, the recording covered level and
+difficulty selection, Easy, Medium and Hard play, Computer-first play, Level 200
+with 100 chests, horizontal scrolling, persistent endpoint controls, four-digit
+scores and Hard explanations. It showed Left chosen for equal -96 differences,
+restart with score reset, switching levels and continuing after returning from
+the iOS home screen. No obvious functional or visual defect was reported in
+the reviewed frames. Codex did not independently test the device or measure
+frame rates. Metro bundling does not verify native Android behavior.
+
 - The user reported the Phase 1 iOS title check and all five Phase 6 manual
   test groups on a physical iPhone, including the home screen, Level 1 Medium
   gameplay, Level 200 Medium rendering with 100 chests, fixed endpoint controls
@@ -149,7 +189,7 @@ the memoized chest drawing. Rendering a row of r chests remains O(r).
 | 7. DP Decision Explanation UI | Complete, automated checks passed |
 | 8. Pirate Theme and Visual Design | Complete, automated checks and both Metro bundles passed |
 | 9. Integration and Edge Case Testing | Complete, automated checks passed |
-| 10. Physical Mobile Device Testing | Pending on Android and iOS |
-| 11. Final Source Code Review and Bug Fixes | Pending |
-| 12. README and ZIP Submission Package | Pending |
+| 10. Physical Mobile Device Testing | User completed iPhone testing. Physical Android pending |
+| 11. Final Source Code Review and Bug Fixes | Complete |
+| 12. README and ZIP Submission Package | Next |
 | 13. Oral Assessment Preparation | Pending |
